@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RCM MATIBAG FEEDS SUPPLY — Executive POS v3</title>
+<style>
+  :root {
+    --navy: #0b2545;
+    --navy-light: #133c6e;
+    --gold: #d97706;
+    --gold-light: #fef3c7;
+    --gold-border: #f59e0b;
+    --emerald: #059669;
+    --emerald-bg: #d1fae5;
+    --emerald-border: #6ee7b7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --red-border: #fca5a5;
+    --blue: #2563eb;
+    --purple: #7c3aed;
+    --slate: #475569;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 92px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* HEADER */
+  .topbar {
+    background: linear-gradient(135deg, #071930 0%, var(--navy) 55%, var(--navy-light) 100%);
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--gold);
+    box-shadow: 0 4px 12px rgba(7, 25, 48, 0.22);
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo-badge {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 60%, #b45309 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px; color: #071930; letter-spacing: 0.5px;
+    overflow: hidden; border: 2px solid #fde68a;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .logo-badge img { width: 100%; height: 100%; object-fit: cover; }
+  .brand h1 { font-size: 17px; font-weight: 900; letter-spacing: 0.4px; color: #fff; }
+  .brand p { font-size: 11px; color: #cbd5e1; margin-top: 1px; }
+  .sync-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; font-weight: 700; color: #fde68a;
+    margin-top: 2px;
+  }
+
+  .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tab-btn {
+    background: rgba(255,255,255,0.11);
+    color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.2); }
+  .tab-btn.active { background: #fff; color: var(--navy); border-color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+  .badge {
+    background: var(--red); color: #fff;
+    font-size: 10.5px; font-weight: 900;
+    padding: 1px 6px; border-radius: 99px;
+    min-width: 18px; text-align: center;
+  }
+  .badge.zero { background: #64748b; }
+
+  .container { max-width: 1540px; margin: 0 auto; padding: 14px 16px; }
+
+  /* 6-CARD KPI DASHBOARD */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .dash-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    border-top: 4px solid var(--navy);
+    box-shadow: 0 2px 4px rgba(15,23,42,0.04);
+  }
+  .dash-card.c-sales { border-top-color: var(--blue); }
+  .dash-card.c-pautang { border-top-color: var(--red); }
+  .dash-card.c-pprofit { border-top-color: var(--gold); }
+  .dash-card.c-exp { border-top-color: var(--slate); }
+  .dash-card.c-net { border-top-color: var(--emerald); background: #f0fdf4; }
+  .dash-card.c-stock { border-top-color: var(--purple); }
+  .dash-card span { display: block; font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+  .dash-card strong { display: block; font-size: 17px; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .dash-card small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* LAYOUT & CARDS */
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .pos-grid { display: grid; grid-template-columns: 1.4fr 0.78fr; gap: 14px; align-items: start; }
+  .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .sec-head {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--navy);
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* PILLS & TAGS */
+  .red-pill {
+    background: var(--red-bg); color: var(--red);
+    border: 1px solid var(--red-border);
+    font-weight: 800; padding: 2px 7px; border-radius: 5px;
+    display: inline-block; font-size: 11.5px; font-variant-numeric: tabular-nums;
+  }
+  .green-pill {
+    background: var(--emerald-bg); color: #065f46;
+    border: 1px solid var(--emerald-border);
+    font-weight: 800; padding: 2px 7px; border-radius: 5px;
+    display: inline-block; font-size: 11.5px; font-variant-numeric: tabular-nums;
+  }
+  .amber-pill {
+    background: var(--gold-light); color: #92400e;
+    border: 1px solid #fcd34d;
+    font-weight: 800; padding: 2px 7px; border-radius: 5px;
+    display: inline-block; font-size: 11.5px; font-variant-numeric: tabular-nums;
+  }
+
+  /* MODE SWITCHER & FORMS */
+  .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .mode-btn {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: #f8fafc;
+    cursor: pointer;
+    text-align: center;
+    font-size: 13px;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .mode-btn.on-pautang { background: #fef2f2; border-color: var(--red); color: var(--red); box-shadow: 0 2px 6px rgba(220,38,38,0.12); }
+  .mode-btn.on-cash { background: var(--emerald-bg); border-color: var(--emerald); color: #065f46; box-shadow: 0 2px 6px rgba(5,150,105,0.12); }
+  .mode-btn small { display: block; font-size: 10.5px; opacity: 0.85; font-weight: 600; margin-top: 2px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+
+  label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-size: 12.5px;
+    background: #fff;
+    color: var(--text);
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.35);
+    border-color: var(--blue);
+  }
+  input:disabled { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
+
+  /* OTHER ITEMS */
+  .other-box {
+    background: #fffbeb;
+    border: 1.5px dashed var(--gold-border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 8px;
+  }
+  .other-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 0.7fr 0.9fr auto;
+    gap: 8px;
+    margin-top: 6px;
+    align-items: end;
+  }
+  .chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-top: 6px;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* TABLES */
+  .scroll-tbl { max-height: 520px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    background: #f1f5f9;
+    color: var(--navy);
+    font-weight: 800;
+    text-align: left;
+    padding: 8px 9px;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  tbody tr:hover { background: #f8fafc; }
+  tr.sel-row { background: #fffbeb !important; }
+  tr.low-row { background: #fef2f2; }
+
+  .qty-wrap { display: flex; align-items: center; gap: 3px; }
+  .q-btn {
+    width: 26px; height: 28px;
+    border: 1px solid #94a3b8; background: #f8fafc;
+    border-radius: 5px; font-weight: 900; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .q-btn:hover { background: #e2e8f0; }
+  .q-in { width: 46px !important; text-align: center; padding: 4px 2px !important; font-weight: 800; }
+  .kg-in { width: 60px !important; text-align: center; padding: 4px 3px !important; font-weight: 800; border-color: #2563eb !important; background: #eff6ff !important; }
+  .disc-in { width: 62px !important; text-align: center; padding: 4px 3px !important; font-weight: 700; border-color: #f59e0b !important; background: #fffbeb !important; }
+
+  /* YELLOW RETAIL/KG INPUT IN PRICE UPDATE */
+  .yellow-kg-in {
+    width: 78px !important;
+    background: #fef08a !important;
+    border: 2px solid #ca8a04 !important;
+    color: #713f12 !important;
+    font-weight: 900 !important;
+    text-align: center;
+    padding: 5px 6px !important;
+  }
+
+  /* TRUCKING ADDER CARD */
+  .trucking-box {
+    background: linear-gradient(to right, #eff6ff, #f8fafc);
+    border: 1.5px solid #93c5fd;
+    border-radius: 9px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  .trucking-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.1fr auto auto;
+    gap: 10px;
+    align-items: end;
+  }
+
+  /* RECEIPT & BUTTONS */
+  .sticky-right { position: sticky; top: 72px; }
+  .receipt-box {
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    padding: 12px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    max-height: 410px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    border: 1px solid #334155;
+  }
+
+  .btn {
+    padding: 8px 13px;
+    border-radius: 7px;
+    border: none;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: opacity 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.98); }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-blue { background: #1d4ed8; color: #fff; }
+  .btn-gold { background: var(--gold); color: #fff; }
+  .btn-green { background: var(--emerald); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-out { background: #fff; color: var(--text); border: 1px solid #94a3b8; }
+  .btn-sm { padding: 5px 9px; font-size: 11px; }
+  .btn-del {
+    background: var(--red-bg); color: var(--red);
+    border: 1px solid var(--red-border);
+    padding: 4px 8px; border-radius: 5px;
+    font-weight: 900; cursor: pointer; font-size: 11px;
+  }
+
+  /* BOTTOM ACTION BAR */
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 2px solid var(--navy);
+    padding: 9px 18px;
+    z-index: 95;
+    box-shadow: 0 -4px 12px rgba(15,23,42,0.08);
+  }
+  .bottom-inner {
+    max-width: 1540px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .bottom-stats { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12.5px; }
+
+  /* TOAST & MODAL */
+  .toast-wrap {
+    position: fixed; top: 74px; right: 18px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px;
+    pointer-events: none;
+  }
+  .toast {
+    background: #0f172a; color: #fff; padding: 10px 14px;
+    border-radius: 8px; font-size: 12.5px; font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    border-left: 4px solid var(--gold);
+    pointer-events: auto;
+    animation: slideIn 0.18s ease-out;
+  }
+  .toast.ok { border-left-color: var(--emerald); }
+  .toast.err { border-left-color: var(--red); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 10000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 12px; max-width: 440px; width: 100%;
+    padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.28);
+    border-top: 4px solid var(--navy);
+  }
+  .modal-box h3 { font-size: 15px; font-weight: 900; color: var(--navy); margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; white-space: pre-line; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  #a4PrintSheet { display: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1200px) {
+    .dash-grid { grid-template-columns: repeat(3, 1fr); }
+    .trucking-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 960px) {
+    .pos-grid, .split-2 { grid-template-columns: 1fr; }
+    .sticky-right { position: static; }
+  }
+  @media (max-width: 720px) {
+    .dash-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; }
+    .other-row { grid-template-columns: 1fr 1fr; }
+    .other-row > *:first-child { grid-column: span 2; }
+    .other-row > *:last-child { grid-column: span 2; }
+    .trucking-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 10px 12px; }
+    .brand h1 { font-size: 15px; }
+    .tab-btn { padding: 8px 10px; font-size: 11.5px; min-height: 40px; }
+    .q-btn { width: 32px; height: 34px; }
+    .bottom-bar { padding: 8px 12px; }
+    body { padding-bottom: 120px; }
+  }
+
+  /* A4 PRINT STYLING */
+  @page { size: A4 portrait; margin: 12mm; }
+  @media print {
+    body { background: #fff !important; padding: 0 !important; }
+    body > *:not(#a4PrintSheet) { display: none !important; }
+    #a4PrintSheet {
+      display: block !important;
+      width: 100%;
+      background: #fff;
+      color: #000;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .a4-top {
+      display: flex; align-items: center; gap: 14px;
+      border-bottom: 3px double #0b2545; padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .a4-logo {
+      width: 58px; height: 58px; border-radius: 8px;
+      background: #0b2545 !important; color: #fde68a !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 19px; overflow: hidden; flex-shrink: 0;
+      border: 2px solid #d97706;
+    }
+    .a4-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .a4-biz h2 { font-size: 21px; color: #0b2545; margin-bottom: 3px; font-weight: 900; }
+    .a4-biz p { font-size: 11.5px; color: #334155; line-height: 1.4; }
+    .a4-title {
+      text-align: center; font-size: 13px; font-weight: 800;
+      letter-spacing: 1px; background: #f1f5f9 !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      padding: 5px; border: 1px solid #cbd5e1; margin-bottom: 12px;
+    }
+    .a4-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 12px; line-height: 1.55; }
+    .a4-tbl { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 12px; }
+    .a4-tbl th, .a4-tbl td { border: 1px solid #475569; padding: 6px 8px; }
+    .a4-tbl th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #0b2545; }
+    .a4-tot { width: 320px; margin-left: auto; border-collapse: collapse; font-size: 12.5px; }
+    .a4-tot td { border: 1px solid #475569; padding: 6px 9px; }
+    .a4-note { margin-top: 14px; font-size: 11px; color: #475569; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+    .a4-sign { display: flex; justify-content: space-between; margin-top: 48px; font-size: 12px; }
+    .a4-sign div { width: 42%; border-top: 1px solid #000; text-align: center; padding-top: 5px; font-weight: 700; }
+  }
+</style>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<body>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box">
+    <h3 id="confirmTitle">Kumpirmasyon</h3>
+    <p id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-out" id="confirmCancel">Kanselahin</button>
+      <button type="button" class="btn btn-red" id="confirmOk">Ituloy</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="topbar">
+  <div class="brand-wrap">
+    <div class="logo-badge" id="topLogoBox">RCM</div>
+    <div class="brand">
+      <h1>RCM MATIBAG FEEDS SUPPLY</h1>
+      <p>Executive POS • Kilo-to-Sack Inventory • Pautang Ledger • Net Profit &amp; A4 Receipt</p>
+      <div class="sync-pill" id="headerSyncInfo">PH Store ↔ Perth Monitor • Offline LocalStorage Ready</div>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button type="button" class="tab-btn active" data-tab="pos" onclick="switchTab('pos', this)">POS &amp; Utang/Cash</button>
+    <button type="button" class="tab-btn" data-tab="ledger" onclick="switchTab('ledger', this)">Listahan ng Umutang <span class="badge" id="ledgerBadge">0</span></button>
+    <button type="button" class="tab-btn" data-tab="inv" onclick="switchTab('inv', this)">Inventory <span class="badge" id="lowBadge">0</span></button>
+    <button type="button" class="tab-btn" data-tab="prices" onclick="switchTab('prices', this)">Price Update</button>
+    <button type="button" class="tab-btn" data-tab="exp" onclick="switchTab('exp', this)">Expenses &amp; Settings</button>
+  </nav>
+</header>
+
+<main class="container">
+  <!-- 6-CARD EXECUTIVE KPI DASHBOARD -->
+  <section class="dash-grid">
+    <div class="dash-card c-sales">
+      <span>Total Gross Sales</span>
+      <strong class="num" id="dGrossSales">₱0.00</strong>
+      <small>Cash + Pautang Sales</small>
+    </div>
+    <div class="dash-card c-pautang">
+      <span>Total Amount Pautang</span>
+      <strong class="num" style="color:var(--red);" id="dTotalPautang">₱0.00</strong>
+      <small>Natitirang Collectible</small>
+    </div>
+    <div class="dash-card c-pprofit">
+      <span>Profit sa Pautang</span>
+      <strong class="num" style="color:#b45309;" id="dPautangProfit">₱0.00</strong>
+      <small>Margin + Utang Mark-up</small>
+    </div>
+    <div class="dash-card c-exp">
+      <span>Total Expenses</span>
+      <strong class="num" id="dTotalExp">₱0.00</strong>
+      <small>Operational Gastos &amp; Trucking</small>
+    </div>
+    <div class="dash-card c-net">
+      <span>Net Profit After Expenses</span>
+      <strong class="num" style="color:var(--emerald);" id="dNetProfit">₱0.00</strong>
+      <small>Gross Profit - Expenses</small>
+    </div>
+    <div class="dash-card c-stock">
+      <span>Total Stock Value</span>
+      <strong class="num" style="color:var(--purple);" id="dStockVal">₱695,520.00</strong>
+      <small class="num" id="dStockRetailSub">Retail Val: ₱752,940.00</small>
+    </div>
+  </section>
+
+  <!-- TAB 1: POS & UTANG/CASH -->
+  <section id="tab-pos" class="tab-pane active">
+    <div class="pos-grid">
+      <div>
+        <div class="card">
+          <div class="sec-head">
+            <span>HAKBANG 1: URI NG TRANSAKSIYON &amp; CUSTOMER DETAILS</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <label for="posMarkupInput" style="margin:0; font-size:11px;">Utang Mark-up/sack (₱):</label>
+              <input type="number" id="posMarkupInput" value="100" min="0" step="1" style="width:82px; font-weight:900; color:var(--red); border-color:var(--red-border); background:#fef2f2;" onchange="updateMarkup(this.value)">
+            </div>
+          </div>
+
+          <div class="mode-row">
+            <div class="mode-btn on-pautang" id="btnPautang" onclick="setMode('PAUTANG')">
+              <strong>PAUTANG (+₱<span id="lblMarkup">100.00</span>/sack)</strong>
+              <small>May Due Date (+30 days default) &amp; Ledger Balance</small>
+            </div>
+            <div class="mode-btn" id="btnCash" onclick="setMode('CASH')">
+              <strong>CASH (Retail Price)</strong>
+              <small>Bayad Agad / Walk-in Retail Price</small>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label for="custName">Pangalan ng Customer / Umutang *</label>
+              <input type="text" id="custName" list="custList" placeholder="Hal. Mang Juan Dela Cruz" oninput="recalcPOS()">
+              <datalist id="custList"></datalist>
+            </div>
+            <div>
+              <label for="custContact">Address / Mobile #</label>
+              <input type="text" id="custContact" placeholder="Brgy. / 09XX-XXX-XXXX" oninput="recalcPOS()">
+            </div>
+            <div>
+              <label for="partialPay">Paunang Bayad / Partial (₱)</label>
+              <input type="number" id="partialPay" value="0" min="0" step="1" oninput="recalcPOS()">
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label for="txDate">Petsa</label>
+              <input type="date" id="txDate" onchange="onTxDateChange()">
+            </div>
+            <div>
+              <label for="txDueDate">Due Date (Default +30 days pag Utang)</label>
+              <input type="date" id="txDueDate" onchange="dueManuallyEdited=true; recalcPOS()">
+            </div>
+            <div>
+              <label for="billDiscount">Total Bill Discount (₱ Fixed Peso)</label>
+              <input type="number" id="billDiscount" value="0" min="0" step="1" oninput="recalcPOS()" style="border-color:var(--gold-border); background:#fffbeb; font-weight:800;">
+            </div>
+          </div>
+
+          <div class="other-box">
+            <strong style="font-size:11.5px; color:#92400e;">+ OTHER ITEMS / EXTRA DELIVERY FEE (Delivery fee, vitamins, 5kg repack)</strong>
+            <div class="other-row">
+              <div>
+                <label>Item / Deskripsyon</label>
+                <input type="text" id="otherDesc" placeholder="Hal. Delivery Fee / Vitamins">
+              </div>
+              <div>
+                <label>Presyo (₱)</label>
+                <input type="number" id="otherPrice" placeholder="0" min="0" step="1">
+              </div>
+              <div>
+                <label>Qty</label>
+                <input type="number" id="otherQty" value="1" min="1" step="1">
+              </div>
+              <div>
+                <label>Discount (₱)</label>
+                <input type="number" id="otherDisc" value="0" min="0" step="1">
+              </div>
+              <button type="button" class="btn btn-gold" onclick="addOther()">+ Add</button>
+            </div>
+            <div id="otherList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <span>HAKBANG 2: PILIIN ANG FEEDS (BUONG SAKO AT/O TINGI KILO)</span>
+            <input type="text" id="posSearch" placeholder="Mag-search ng feeds..." style="max-width:240px;" oninput="renderPOSTable()">
+          </div>
+          <div class="scroll-tbl">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produkto &amp; Stock</th>
+                  <th>Sack / Retail-Kg</th>
+                  <th>Sako</th>
+                  <th>Tingi (Kg)</th>
+                  <th>Item Disc (₱)</th>
+                  <th style="text-align:right;">Eq. Sako</th>
+                  <th style="text-align:right;">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="posBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE RECEIPT PANEL -->
+      <div class="sticky-right">
+        <div class="card">
+          <div class="sec-head">
+            <span>LIVE OFFICIAL RECEIPT</span>
+            <span class="num" id="refLbl" style="font-size:11.5px; color:var(--muted);">REF #RCM-0001</span>
+          </div>
+          <div class="receipt-box" id="liveReceipt"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <button type="button" class="btn btn-navy" onclick="copyReceipt()">📋 Copy sa Messenger / Share</button>
+            <button type="button" class="btn btn-blue" onclick="printA4Current()">🖨️ Print A4 Letterhead</button>
+          </div>
+          <button type="button" class="btn btn-green" style="width:100%; padding:11px; font-size:13px;" onclick="saveTx()">💾 I-SAVE &amp; IBAWAS SA INVENTORY</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LISTAHAN NG UMUTANG (LEDGER) -->
+  <section id="tab-ledger" class="tab-pane">
+    <div class="card">
+      <div class="sec-head">
+        <span>MASTER LISTAHAN NG MGA UMUTANG AT SALES (LEDGER)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="ledgerSearch" placeholder="Mag-search ng pangalan o ref..." style="width:210px;" oninput="renderLedger()">
+          <select id="ledgerFilter" style="width:155px;" onchange="renderLedger()">
+            <option value="ALL">Lahat ng Record</option>
+            <option value="UNPAID">May Balanse (Unpaid)</option>
+            <option value="PAID">Bayad Na / Cash</option>
+          </select>
+          <button type="button" class="btn btn-navy btn-sm" onclick="exportBackup()">⬇️ Backup (.json)</button>
+          <label class="btn btn-gold btn-sm" style="cursor:pointer; margin:0; color:#fff;">⬆️ Restore<input type="file" accept=".json" style="display:none;" onchange="importBackup(event)"></label>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ref / Petsa</th>
+              <th>Customer &amp; Mode</th>
+              <th>Mga Binili</th>
+              <th style="text-align:right;">Total Bill</th>
+              <th style="text-align:right;">Profit</th>
+              <th style="text-align:right;">Nababayaran</th>
+              <th style="text-align:right;">Balanse</th>
+              <th>Aksyon</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: INVENTORY -->
+  <section id="tab-inv" class="tab-pane">
+    <div class="card">
+      <div class="sec-head">
+        <span>AUTOMATIC KILO-TO-SACK INVENTORY (3 DECIMAL TRACKING)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="invSearch" placeholder="Mag-search ng feeds..." style="width:210px;" oninput="renderInv()">
+          <button type="button" class="btn btn-purple btn-sm" onclick="endOfMonthRollover()">📅 End-of-Month Stock Rollover</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">
+        Formula: <strong>Natitirang Kilo ÷ Sack Weight = Equivalent Sacks</strong> (tracked to 3 decimal places). Ang mga items na <strong>&le; 3.000 sacks</strong> ay naka-highlight bilang Low Stock.
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produkto</th>
+              <th>Wt</th>
+              <th>Opening (Sacks)</th>
+              <th style="text-align:right;">Nabawas</th>
+              <th style="text-align:right;">Natitira (Sacks)</th>
+              <th style="text-align:right;">Natitira (Kg)</th>
+              <th style="text-align:right;">Stock Cost Val</th>
+              <th>Restock</th>
+            </tr>
+          </thead>
+          <tbody id="invBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PRICE UPDATE -->
+  <section id="tab-prices" class="tab-pane">
+    <!-- TRUCKING FEE RETAIL ADDER -->
+    <div class="trucking-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <strong style="font-size:13px; color:var(--navy);">🚚 TRUCKING FEE RETAIL ADDER (Auto-Update Retail, Utang Price, Retail/Kg &amp; Expenses)</strong>
+        <span class="amber-pill num" id="truckingCountPill">History: 0 applied</span>
+      </div>
+      <div class="trucking-grid">
+        <div>
+          <label for="truckFee">Total Trucking Fee (₱)</label>
+          <input type="number" id="truckFee" placeholder="Hal. 5000" min="0" step="1" oninput="calcTruckAdder()">
+        </div>
+        <div>
+          <label for="truckSacks">Total Sacks Delivered</label>
+          <input type="number" id="truckSacks" placeholder="Hal. 200" min="1" step="1" oninput="calcTruckAdder()">
+        </div>
+        <div>
+          <label>Auto Adder Per Sack (Math.round)</label>
+          <div style="padding:7px 10px; background:#fff; border:1px solid #94a3b8; border-radius:6px; font-weight:900; color:var(--blue);" class="num" id="truckAdderPreview">+₱0.00 / sack</div>
+        </div>
+        <button type="button" class="btn btn-blue" onclick="applyTruckingAdder()">🚚 Apply Trucking Adder</button>
+        <button type="button" class="btn btn-out" id="btnUndoTruck" onclick="undoLastTrucking()">↩️ Undo Last Trucking</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <span>MASTER PRICE UPDATE (COST, RETAIL, YELLOW RETAIL/KG &amp; UTANG MARK-UP)</span>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label for="markupInput" style="margin:0;">Utang Mark-up (₱):</label>
+          <input type="number" id="markupInput" value="100" min="0" step="1" style="width:82px; font-weight:900;" onchange="updateMarkup(this.value)">
+          <button type="button" class="btn btn-gold btn-sm" onclick="recalcAllKiloAuto()">↻ Auto-Compute All Retail/Kg</button>
+          <button type="button" class="btn btn-out btn-sm" onclick="resetDefaults()">Reset 25 Default Feeds</button>
+        </div>
+      </div>
+
+      <div style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">
+        Auto Retail/Kg Rule: <code>Math.ceil(RetailSack / Weight) + 1</code> (buong piso, walang butal). Puwedeng i-edit nang direkta sa <strong>Yellow Input Box</strong>.
+      </div>
+
+      <div style="display:grid; grid-template-columns:2fr 0.7fr 1fr 1fr auto; gap:8px; margin-bottom:12px;">
+        <input type="text" id="newName" placeholder="Pangalan ng Bagong Feeds">
+        <input type="number" id="newWt" value="50" min="1" placeholder="Wt (kg)">
+        <input type="number" id="newCost" min="0" placeholder="Cost Price (₱)">
+        <input type="number" id="newRetail" min="0" placeholder="Retail Price (₱)">
+        <button type="button" class="btn btn-green" onclick="addProduct()">+ Add Product</button>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Produkto</th>
+              <th>Wt</th>
+              <th>Cost Price (₱)</th>
+              <th>Retail Price (₱)</th>
+              <th>Pag Utang (₱)</th>
+              <th>Retail / Kg (Editable)</th>
+              <th>Del</th>
+            </tr>
+          </thead>
+          <tbody id="priceBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: EXPENSES & SETTINGS -->
+  <section id="tab-exp" class="tab-pane">
+    <div class="split-2">
+      <!-- EXPENSES -->
+      <div class="card">
+        <div class="sec-head"><span>EXPENSES TRACKER (IBABAWAS SA NET PROFIT)</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1.8fr 1fr auto; gap:8px; margin-bottom:12px;">
+          <input type="date" id="expDate">
+          <input type="text" id="expDesc" placeholder="Gastos (hal. Kuryente, Gasolina, Pasahod)">
+          <input type="number" id="expAmt" min="0" step="1" placeholder="Halaga (₱)">
+          <button type="button" class="btn btn-gold" onclick="addExpense()">+ Add Gastos</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Petsa</th><th>Deskripsyon ng Gastos</th><th style="text-align:right;">Halaga</th><th>Del</th></tr>
+            </thead>
+            <tbody id="expBody"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:16px;">
+          <div class="sec-head"><span>MONTHLY ROLLOVER ARCHIVES</span></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>Rollover Date</th><th style="text-align:right;">Gross Sales</th><th style="text-align:right;">Expenses</th><th style="text-align:right;">Net Profit</th></tr>
+              </thead>
+              <tbody id="archiveBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LETTERHEAD, LOGO & PH <-> PERTH SYNC SETTINGS -->
+      <div>
+        <div class="card">
+          <div class="sec-head"><span>A4 RECEIPT LETTERHEAD, LOGO &amp; CONTACT SETTINGS</span></div>
+          <div style="margin-bottom:9px;">
+            <label for="setAddr">Business Address</label>
+            <input type="text" id="setAddr" onchange="saveSettings()">
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="setMobile">Mobile / GCash Number</label>
+              <input type="text" id="setMobile" onchange="saveSettings()">
+            </div>
+            <div>
+              <label for="setMessenger">Facebook Messenger Link</label>
+              <input type="text" id="setMessenger" onchange="saveSettings()">
+            </div>
+          </div>
+          <div style="margin-bottom:9px;">
+            <label for="logoFile">Upload Custom Business Logo (Optional — auto-resized)</label>
+            <input type="file" id="logoFile" accept="image/*" onchange="uploadLogo(event)">
+          </div>
+          <button type="button" class="btn btn-out btn-sm" onclick="clearLogo()">Alisin ang Uploaded Logo (Gamitin ang RCM Badge)</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <span>PH STORE ↔ PERTH MONITOR SYNC &amp; BACKUP</span>
+            <span class="amber-pill" id="syncStatusPill">Offline LocalStorage</span>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button type="button" class="btn btn-navy" onclick="exportBackup()">⬇️ Export JSON Backup</button>
+            <label class="btn btn-gold" style="cursor:pointer; margin:0; color:#fff;">⬆️ Import JSON Restore<input type="file" accept=".json" style="display:none;" onchange="importBackup(event)"></label>
+          </div>
+
+          <div style="border-top:1px solid #e2e8f0; padding-top:10px;">
+            <label for="setSyncUrl">Optional Google Apps Script Web App URL (PH Store ↔ Perth Live Sync)</label>
+            <input type="url" id="setSyncUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveSettings()">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center;">
+              <button type="button" class="btn btn-blue btn-sm" onclick="pushCloudSync()">☁️ Push Sync (PH → Cloud)</button>
+              <button type="button" class="btn btn-green btn-sm" onclick="pullCloudSync()">☁️ Pull Sync (Cloud → Perth)</button>
+              <label style="display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; font-size:11.5px;">
+                <input type="checkbox" id="setAutoSync" style="width:auto;" onchange="saveSettings()"> Auto-Push pag nag-save
+              </label>
+            </div>
+            <p id="syncMetaTxt" style="font-size:11px; color:var(--muted); margin-top:6px;">Walang cloud sync URL pa. Gumagana nang 100% offline gamit ang LocalStorage at JSON Backup.</p>
+
+            <details style="margin-top:10px; font-size:11.5px; color:var(--muted);">
+              <summary style="cursor:pointer; font-weight:800; color:var(--navy);">📋 Tingnan ang Google Apps Script Code (Para sa Live PH ↔ Perth Sync)</summary>
+              <pre style="background:#0f172a; color:#e2e8f0; padding:10px; border-radius:6px; overflow-x:auto; margin-top:6px; font-size:10.5px;">function doPost(e) {
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty('RCM_POS_DB', e.postData.contents);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, ts: new Date().toISOString() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e) {
+  var data = PropertiesService.getScriptProperties().getProperty('RCM_POS_DB') || '{}';
+  return ContentService.createTextOutput(data)
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FIXED BOTTOM BAR -->
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <div class="bottom-stats">
+      <strong id="barMode" style="color:var(--red);">PAUTANG (+₱100)</strong>
+      <span>|</span>
+      <span>Sacks: <strong class="num" id="barSacks">0.000</strong></span>
+      <span>|</span>
+      <span>Total Bill: <span id="barTotal" class="red-pill num">₱0.00</span></span>
+      <span>|</span>
+      <span>Balanse: <span id="barBal" class="red-pill num">₱0.00</span></span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-out" onclick="resetForm()">Reset</button>
+      <button type="button" class="btn btn-blue" onclick="printA4Current()">🖨️ Print A4</button>
+      <button type="button" class="btn btn-green" onclick="saveTx()">💾 I-Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- A4 PRINT SHEET -->
+<div id="a4PrintSheet"></div>
+
+<script>
+const DEFAULT_FEEDS = [
+  { id: 1, name: "P. booster Mash 25kg", weight: 25, cost: 1613, retail: 1738, sacks: 20 },
+  { id: 2, name: "P. booster Crumble 25kg", weight: 25, cost: 1613, retail: 1738, sacks: 20 },
+  { id: 3, name: "HPS Emmanuelito Mash 25kg", weight: 25, cost: 1470, retail: 1585, sacks: 20 },
+  { id: 4, name: "HPS Emmanuelito Pellets 25kg", weight: 25, cost: 1470, retail: 1585, sacks: 20 },
+  { id: 5, name: "HSM Titanium 50kg", weight: 50, cost: 1805, retail: 1955, sacks: 20 },
+  { id: 6, name: "HSM Gold 50kg", weight: 50, cost: 1730, retail: 1877, sacks: 20 },
+  { id: 7, name: "HGM Platinum 50kg", weight: 50, cost: 1650, retail: 1800, sacks: 20 },
+  { id: 8, name: "HGM Gold 50kg", weight: 50, cost: 1600, retail: 1740, sacks: 20 },
+  { id: 9, name: "HBM Gold 50kg", weight: 50, cost: 1590, retail: 1730, sacks: 20 },
+  { id: 10, name: "HLM Gold 50kg", weight: 50, cost: 1800, retail: 1950, sacks: 20 },
+  { id: 11, name: "LAYING Mash Special 50kg", weight: 50, cost: 1670, retail: 1810, sacks: 20 },
+  { id: 12, name: "Thunderbird Enertone 25kg", weight: 25, cost: 960, retail: 1046, sacks: 20 },
+  { id: 13, name: "Thunderbird Stag Dev 1-4 crumble 25kg", weight: 25, cost: 1055, retail: 1146, sacks: 20 },
+  { id: 14, name: "Thunderbird Stag Dev 4+ Pellets 25kg", weight: 25, cost: 985, retail: 1072, sacks: 20 },
+  { id: 15, name: "El Campion Super Cond 25kg", weight: 25, cost: 965, retail: 1050, sacks: 20 },
+  { id: 16, name: "El Campion Strong 25kg", weight: 25, cost: 910, retail: 990, sacks: 20 },
+  { id: 17, name: "El Campion Stag Dev Pellets 25kg", weight: 25, cost: 870, retail: 945, sacks: 20 },
+  { id: 18, name: "El campion Sisiw booster 1kg", weight: 1, cost: 42, retail: 50, sacks: 50 },
+  { id: 19, name: "Cracked Corn 40kg", weight: 40, cost: 1550, retail: 1700, sacks: 20 },
+  { id: 20, name: "Corn Grits 30kg", weight: 30, cost: 1060, retail: 1160, sacks: 20 },
+  { id: 21, name: "BMEG Integra 1000 50kg", weight: 50, cost: 1960, retail: 2100, sacks: 20 },
+  { id: 22, name: "BMEG Integra 2000 50kg", weight: 50, cost: 1870, retail: 2000, sacks: 20 },
+  { id: 23, name: "BMEG Integra 2500 50kg", weight: 50, cost: 1820, retail: 1950, sacks: 20 },
+  { id: 24, name: "BMEG Integra 3000 50kg", weight: 50, cost: 1720, retail: 1850, sacks: 20 },
+  { id: 25, name: "El campion FR 25kg", weight: 25, cost: 935, retail: 1005, sacks: 20 }
+];
+
+const KEY = "RCM_EXEC_POS_V3";
+const DEFAULT_SETTINGS = {
+  addr: "BRGY. Mahabang Parang, Naujan, Or. Mdo.",
+  mobile: "0975 916 8251",
+  messenger: "https://fb.com/rcmmatibag",
+  logo: "",
+  syncUrl: "",
+  autoSync: false,
+  lastSync: ""
+};
+
+let db = {
+  products: JSON.parse(JSON.stringify(DEFAULT_FEEDS)),
+  markup: 100,
+  ledger: [],
+  expenses: [],
+  truckingHistory: [],
+  archives: [],
+  nextRefNum: 1,
+  settings: Object.assign({}, DEFAULT_SETTINGS)
+};
+
+let mode = "PAUTANG";
+let cart = {};
+let others = [];
+let dueManuallyEdited = false;
+
+function fmt(n) {
+  return "₱" + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function today() {
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off * 60000);
+  return local.toISOString().split("T")[0];
+}
+function addDays(dateStr, days) {
+  const base = dateStr ? new Date(dateStr + "T00:00:00") : new Date();
+  base.setDate(base.getDate() + days);
+  const y = base.getFullYear();
+  const m = String(base.getMonth() + 1).padStart(2, "0");
+  const d = String(base.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function showToast(msg, type = "ok") {
+  const wrap = document.getElementById("toastWrap");
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.remove(); }, 3400);
+}
+
+function askConfirm(title, msg, onYes, btnText = "Ituloy") {
+  const modal = document.getElementById("confirmModal");
+  document.getElementById("confirmTitle").textContent = title;
+  document.getElementById("confirmMsg").textContent = msg;
+  const okBtn = document.getElementById("confirmOk");
+  const cancelBtn = document.getElementById("confirmCancel");
+  okBtn.textContent = btnText;
+  modal.classList.add("open");
+  const cleanup = () => { modal.classList.remove("open"); okBtn.onclick = null; cancelBtn.onclick = null; };
+  cancelBtn.onclick = cleanup;
+  okBtn.onclick = () => { cleanup(); onYes(); };
+}
+
+function saveDB(triggerAutoSync = true) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+  } catch (e) {
+    showToast("Puno ang LocalStorage. Mag-export ng JSON backup.", "err");
+  }
+  updateDashboard();
+  if (triggerAutoSync && db.settings.autoSync && db.settings.syncUrl) {
+    pushCloudSync(true);
+  }
+}
+
+function loadDB() {
+  const raw = localStorage.getItem(KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      db = Object.assign({}, db, parsed);
+      db.settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {});
+      if (!Array.isArray(db.truckingHistory)) db.truckingHistory = [];
+      if (!Array.isArray(db.archives)) db.archives = [];
+      if (!db.nextRefNum) db.nextRefNum = (db.ledger ? db.ledger.length : 0) + 1;
+    } catch (e) {}
+  }
+}
+
+function init() {
+  loadDB();
+  document.getElementById("txDate").value = today();
+  document.getElementById("txDueDate").value = addDays(today(), 30);
+  document.getElementById("expDate").value = today();
+  dueManuallyEdited = false;
+
+  document.getElementById("markupInput").value = db.markup;
+  document.getElementById("posMarkupInput").value = db.markup;
+  document.getElementById("lblMarkup").textContent = Number(db.markup).toFixed(2);
+  document.getElementById("setAddr").value = db.settings.addr;
+  document.getElementById("setMobile").value = db.settings.mobile;
+  document.getElementById("setMessenger").value = db.settings.messenger;
+  document.getElementById("setSyncUrl").value = db.settings.syncUrl || "";
+  document.getElementById("setAutoSync").checked = !!db.settings.autoSync;
+
+  renderLogo();
+  renderSyncMeta();
+  renderCustomerDatalist();
+  setMode(mode, false);
+  renderPOSTable();
+  renderPrices();
+  renderInv();
+  renderLedger();
+  renderExpenses();
+  renderArchives();
+  updateDashboard();
+  recalcPOS();
+}
+
+function renderLogo() {
+  const box = document.getElementById("topLogoBox");
+  box.innerHTML = db.settings.logo ? `<img src="${db.settings.logo}" alt="RCM Logo">` : "RCM";
+}
+
+function uploadLogo(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 220;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      db.settings.logo = c.toDataURL("image/png", 0.85);
+      saveDB(); renderLogo();
+      showToast("Na-upload at na-optimize na ang logo!");
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function clearLogo() {
+  db.settings.logo = "";
+  saveDB(); renderLogo();
+  showToast("Ibinalik ang default RCM badge.");
+}
+
+function saveSettings() {
+  db.settings.addr = document.getElementById("setAddr").value.trim() || DEFAULT_SETTINGS.addr;
+  db.settings.mobile = document.getElementById("setMobile").value.trim() || DEFAULT_SETTINGS.mobile;
+  db.settings.messenger = document.getElementById("setMessenger").value.trim() || DEFAULT_SETTINGS.messenger;
+  db.settings.syncUrl = document.getElementById("setSyncUrl").value.trim();
+  db.settings.autoSync = document.getElementById("setAutoSync").checked;
+  saveDB(false);
+  renderSyncMeta();
+  recalcPOS();
+  showToast("Na-save ang settings.");
+}
+
+function renderSyncMeta() {
+  const pill = document.getElementById("syncStatusPill");
+  const txt = document.getElementById("syncMetaTxt");
+  const hdr = document.getElementById("headerSyncInfo");
+  if (db.settings.syncUrl) {
+    pill.textContent = "Cloud URL Ready";
+    pill.className = "green-pill";
+    txt.textContent = "Cloud URL nakaset." + (db.settings.lastSync ? " Huling sync: " + db.settings.lastSync : "");
+    hdr.textContent = "PH Store ↔ Perth Monitor • Cloud Sync Ready" + (db.settings.lastSync ? " (" + db.settings.lastSync + ")" : "");
+  } else {
+    pill.textContent = "Offline LocalStorage";
+    pill.className = "amber-pill";
+    txt.textContent = "Offline-ready via LocalStorage + JSON Export/Import Backup.";
+    hdr.textContent = "PH Store ↔ Perth Monitor • Offline LocalStorage Ready";
+  }
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab-pane").forEach(e => e.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(e => e.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  if (btn) btn.classList.add("active");
+}
+
+function onTxDateChange() {
+  if (!dueManuallyEdited) {
+    const dt = document.getElementById("txDate").value || today();
+    document.getElementById("txDueDate").value = addDays(dt, 30);
+  }
+  recalcPOS();
+}
+
+function setMode(m, rerender = true) {
+  mode = m;
+  document.getElementById("btnPautang").className = "mode-btn" + (m === "PAUTANG" ? " on-pautang" : "");
+  document.getElementById("btnCash").className = "mode-btn" + (m === "CASH" ? " on-cash" : "");
+  const partialEl = document.getElementById("partialPay");
+  const dueEl = document.getElementById("txDueDate");
+  if (m === "CASH") {
+    partialEl.disabled = true;
+    dueEl.disabled = true;
+    document.getElementById("barMode").textContent = "CASH (RETAIL)";
+    document.getElementById("barMode").style.color = "var(--emerald)";
+  } else {
+    partialEl.disabled = false;
+    dueEl.disabled = false;
+    document.getElementById("barMode").textContent = `PAUTANG (+₱${Number(db.markup).toFixed(0)})`;
+    document.getElementById("barMode").style.color = "var(--red)";
+  }
+  if (rerender) { renderPOSTable(); recalcPOS(); }
+}
+
+function updateMarkup(val) {
+  db.markup = Math.max(0, Number(val) || 0);
+  document.getElementById("markupInput").value = db.markup;
+  document.getElementById("posMarkupInput").value = db.markup;
+  document.getElementById("lblMarkup").textContent = Number(db.markup).toFixed(2);
+  if (mode === "PAUTANG") {
+    document.getElementById("barMode").textContent = `PAUTANG (+₱${Number(db.markup).toFixed(0)})`;
+  }
+  saveDB();
+  renderPrices();
+  renderPOSTable();
+  recalcPOS();
+}
+
+/* AUTOMATIC RETAIL/KILO RULE: Math.ceil(RetailSack / Weight) + 1 */
+function calcAutoKilo(retail, weight) {
+  const w = Number(weight) || 1;
+  return Math.ceil(Number(retail || 0) / w) + 1;
+}
+
+function getKiloPrice(p) {
+  if (p.kiloPrice !== undefined && p.kiloPrice !== null && p.kiloPrice !== "") {
+    return Number(p.kiloPrice);
+  }
+  return calcAutoKilo(p.retail, p.weight);
+}
+
+function getPrices(p) {
+  const sackPrice = mode === "PAUTANG" ? Number(p.retail || 0) + Number(db.markup || 0) : Number(p.retail || 0);
+  const kiloPrice = getKiloPrice(p);
+  return { sackPrice, kiloPrice };
+}
+
+function getUsedSacks(id) {
+  let u = 0;
+  db.ledger.forEach(r => {
+    if (r.rolledOver) return;
+    (r.lines || []).forEach(l => {
+      if (l.prodId === id && !l.rolledOver) u += Number(l.sacksEq || 0);
+    });
+  });
+  return u;
+}
+
+function getRemSacks(id) {
+  const p = db.products.find(x => x.id === id);
+  return p ? Math.max(0, Number(p.sacks || 0) - getUsedSacks(id)) : 0;
+}
+
+function renderCustomerDatalist() {
+  const names = [...new Set(db.ledger.map(r => r.customer).filter(n => n && n !== "Walk-in Cash"))];
+  document.getElementById("custList").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+}
+
+function renderPOSTable() {
+  const q = (document.getElementById("posSearch").value || "").toLowerCase();
+  const tb = document.getElementById("posBody");
+  tb.innerHTML = "";
+  db.products.filter(p => p.name.toLowerCase().includes(q)).forEach(p => {
+    const e = cart[p.id] || { sacks: 0, kilos: 0, disc: 0 };
+    const { sackPrice, kiloPrice } = getPrices(p);
+    const eq = Number(e.sacks || 0) + (Number(e.kilos || 0) / Number(p.weight || 1));
+    const rawSub = (Number(e.sacks || 0) * sackPrice) + (Number(e.kilos || 0) * kiloPrice);
+    const sub = rawSub > 0 ? Math.max(0, rawSub - Number(e.disc || 0)) : 0;
+    const rem = getRemSacks(p.id);
+    const tr = document.createElement("tr");
+    tr.id = "pos_row_" + p.id;
+    if (eq > 0) tr.classList.add("sel-row");
+    tr.innerHTML = `
+      <td>
+        <strong>${esc(p.name)}</strong><br>
+        <small style="color:${rem <= 3 ? 'var(--red)' : 'var(--muted)'}; font-weight:${rem <= 3 ? '800' : '600'};">Stock: <span class="num">${rem.toFixed(3)}</span> sk${rem <= 3 ? ' (LOW)' : ''}</small>
+      </td>
+      <td>
+        <span class="${mode === 'PAUTANG' ? 'red-pill' : 'green-pill'} num">${fmt(sackPrice)}/sk</span><br>
+        <small class="num" style="color:#1d4ed8; font-weight:800;">${fmt(kiloPrice)}/kg</small>
+      </td>
+      <td>
+        <div class="qty-wrap">
+          <button type="button" class="q-btn" onclick="adjCart(${p.id},'sacks',-1)">-</button>
+          <input type="number" id="in_sk_${p.id}" class="q-in num" min="0" step="1" value="${e.sacks || 0}" oninput="setCart(${p.id},'sacks',this.value,true)">
+          <button type="button" class="q-btn" onclick="adjCart(${p.id},'sacks',1)">+</button>
+        </div>
+      </td>
+      <td>
+        <input type="number" id="in_kg_${p.id}" class="kg-in num" min="0" step="0.25" value="${e.kilos || 0}" oninput="setCart(${p.id},'kilos',this.value,true)">
+      </td>
+      <td>
+        <input type="number" id="in_dc_${p.id}" class="disc-in num" min="0" step="1" value="${e.disc || 0}" title="Per-item discount (₱)" oninput="setCart(${p.id},'disc',this.value,true)">
+      </td>
+      <td id="cell_eq_${p.id}" class="num" style="text-align:right; font-weight:800;">${eq > 0 ? eq.toFixed(3) : "-"}</td>
+      <td id="cell_sub_${p.id}" class="num" style="text-align:right; font-weight:900;">${sub > 0 ? fmt(sub) : "-"}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function updatePOSRowDisplay(id) {
+  const p = db.products.find(x => x.id === id);
+  if (!p) return;
+  const e = cart[id] || { sacks: 0, kilos: 0, disc: 0 };
+  const { sackPrice, kiloPrice } = getPrices(p);
+  const eq = Number(e.sacks || 0) + (Number(e.kilos || 0) / Number(p.weight || 1));
+  const rawSub = (Number(e.sacks || 0) * sackPrice) + (Number(e.kilos || 0) * kiloPrice);
+  const sub = rawSub > 0 ? Math.max(0, rawSub - Number(e.disc || 0)) : 0;
+
+  const tr = document.getElementById("pos_row_" + id);
+  if (tr) tr.classList.toggle("sel-row", eq > 0);
+  const eqCell = document.getElementById("cell_eq_" + id);
+  const subCell = document.getElementById("cell_sub_" + id);
+  if (eqCell) eqCell.textContent = eq > 0 ? eq.toFixed(3) : "-";
+  if (subCell) subCell.textContent = sub > 0 ? fmt(sub) : "-";
+}
+
+function adjCart(id, f, d) {
+  if (!cart[id]) cart[id] = { sacks: 0, kilos: 0, disc: 0 };
+  cart[id][f] = Math.max(0, (Number(cart[id][f]) || 0) + d);
+  const inp = document.getElementById("in_sk_" + id);
+  if (inp && f === "sacks") inp.value = cart[id].sacks;
+  updatePOSRowDisplay(id);
+  recalcPOS();
+}
+
+function setCart(id, f, v, keepFocus = false) {
+  if (!cart[id]) cart[id] = { sacks: 0, kilos: 0, disc: 0 };
+  cart[id][f] = Math.max(0, Number(v) || 0);
+  if (keepFocus) {
+    updatePOSRowDisplay(id);
+  } else {
+    renderPOSTable();
+  }
+  recalcPOS();
+}
+
+function addOther() {
+  const desc = document.getElementById("otherDesc").value.trim();
+  const price = Number(document.getElementById("otherPrice").value) || 0;
+  const qty = Math.max(1, Number(document.getElementById("otherQty").value) || 1);
+  const disc = Math.max(0, Number(document.getElementById("otherDisc").value) || 0);
+  if (!desc || price <= 0) return showToast("Ilagay ang Item at Presyo.", "err");
+  others.push({ desc, price, qty, disc });
+  document.getElementById("otherDesc").value = "";
+  document.getElementById("otherPrice").value = "";
+  document.getElementById("otherQty").value = 1;
+  document.getElementById("otherDisc").value = 0;
+  renderOthers();
+  recalcPOS();
+}
+
+function delOther(i) {
+  askConfirm("Alisin ang Item", "Sigurado ka bang tatanggalin ang custom item na ito?", () => {
+    others.splice(i, 1);
+    renderOthers();
+    recalcPOS();
+  }, "Alisin");
+}
+
+function renderOthers() {
+  document.getElementById("otherList").innerHTML = others.map((it, i) => {
+    const sub = Math.max(0, (it.qty * it.price) - (it.disc || 0));
+    const discTxt = it.disc > 0 ? ` • Disc -${fmt(it.disc)}` : "";
+    return `<div class="chip">
+      <span><strong>${esc(it.desc)}</strong> (${it.qty}x @ ${fmt(it.price)}${discTxt})</span>
+      <span><strong class="amber-pill">${fmt(sub)}</strong> <button type="button" class="btn-del" onclick="delOther(${i})">✕</button></span>
+    </div>`;
+  }).join("");
+}
+
+function computeOrder() {
+  let lines = [], totalSacks = 0, itemsGross = 0, totalCost = 0, totalItemDisc = 0;
+
+  db.products.forEach(p => {
+    const e = cart[p.id];
+    if (!e || (e.sacks <= 0 && e.kilos <= 0)) return;
+    const { sackPrice, kiloPrice } = getPrices(p);
+    const weight = Number(p.weight || 1);
+    const costPerKg = Number(p.cost || 0) / weight;
+    const itemDisc = Math.max(0, Number(e.disc || 0));
+
+    const sackRaw = Number(e.sacks || 0) * sackPrice;
+    const kiloRaw = Number(e.kilos || 0) * kiloPrice;
+    const totalRawForProd = sackRaw + kiloRaw;
+    const appliedProdDisc = Math.min(totalRawForProd, itemDisc);
+
+    // Split item discount proportionally if both sacks and kilos ordered for the same product
+    let sackDisc = 0, kiloDisc = 0;
+    if (appliedProdDisc > 0 && totalRawForProd > 0) {
+      sackDisc = e.kilos > 0 ? Math.round((sackRaw / totalRawForProd) * appliedProdDisc * 100) / 100 : appliedProdDisc;
+      kiloDisc = Math.max(0, appliedProdDisc - sackDisc);
+    }
+
+    if (e.sacks > 0) {
+      const s = Math.max(0, sackRaw - sackDisc);
+      const c = e.sacks * Number(p.cost || 0);
+      lines.push({
+        prodId: p.id, name: p.name, unit: "sack", qty: e.sacks,
+        unitPrice: sackPrice, disc: sackDisc, subtotal: s, cost: c,
+        profit: s - c, sacksEq: Number(e.sacks)
+      });
+      totalSacks += Number(e.sacks);
+      itemsGross += s;
+      totalCost += c;
+      totalItemDisc += sackDisc;
+    }
+
+    if (e.kilos > 0) {
+      const s = Math.max(0, kiloRaw - kiloDisc);
+      const eq = Number(e.kilos) / weight;
+      const c = Number(e.kilos) * costPerKg;
+      lines.push({
+        prodId: p.id, name: p.name + " (Tingi)", unit: "kg", qty: Number(e.kilos),
+        unitPrice: kiloPrice, disc: kiloDisc, subtotal: s, cost: c,
+        profit: s - c, sacksEq: eq
+      });
+      totalSacks += eq;
+      itemsGross += s;
+      totalCost += c;
+      totalItemDisc += kiloDisc;
+    }
+  });
+
+  others.forEach(it => {
+    const raw = it.qty * it.price;
+    const disc = Math.min(raw, Math.max(0, Number(it.disc || 0)));
+    const s = Math.max(0, raw - disc);
+    lines.push({
+      prodId: null, name: it.desc, unit: "pc", qty: it.qty,
+      unitPrice: it.price, disc, subtotal: s, cost: 0, profit: s, sacksEq: 0
+    });
+    itemsGross += s;
+    totalItemDisc += disc;
+  });
+
+  const rawBillDiscount = Math.max(0, Number(document.getElementById("billDiscount").value) || 0);
+  const billDiscount = Math.min(itemsGross, rawBillDiscount);
+  const gross = Math.max(0, itemsGross - billDiscount);
+  const partial = mode === "CASH" ? gross : Math.max(0, Number(document.getElementById("partialPay").value) || 0);
+  const paid = mode === "CASH" ? gross : Math.min(gross, partial);
+  const balance = mode === "CASH" ? 0 : Math.max(0, gross - paid);
+  const profit = gross - totalCost;
+
+  return { lines, totalSacks, itemsGross, totalItemDisc, billDiscount, gross, totalCost, profit, paid, balance };
+}
+
+function getNextRefNo() {
+  return "RCM-" + String(db.nextRefNum || (db.ledger.length + 1)).padStart(4, "0");
+}
+
+function recalcPOS() {
+  const o = computeOrder();
+  document.getElementById("barSacks").textContent = o.totalSacks.toFixed(3);
+  document.getElementById("barTotal").textContent = fmt(o.gross);
+  document.getElementById("barBal").textContent = fmt(o.balance);
+  const ref = getNextRefNo();
+  document.getElementById("refLbl").textContent = "REF #" + ref;
+
+  const cust = document.getElementById("custName").value.trim() || "Walk-in Customer";
+  const contact = document.getElementById("custContact").value.trim();
+  const date = document.getElementById("txDate").value || today();
+  const dueDate = document.getElementById("txDueDate").value || addDays(date, 30);
+
+  let txt = `========================================\n`;
+  txt += `       RCM MATIBAG FEEDS SUPPLY\n`;
+  txt += `  ${db.settings.addr}\n`;
+  txt += `  CP/GCash: ${db.settings.mobile}\n`;
+  txt += `  FB: ${db.settings.messenger}\n`;
+  txt += `========================================\n`;
+  txt += `Ref #    : ${ref}\n`;
+  txt += `Petsa    : ${date}\n`;
+  if (mode === "PAUTANG") txt += `Due Date : ${dueDate}\n`;
+  txt += `Customer : ${cust}${contact ? " (" + contact + ")" : ""}\n`;
+  txt += `Mode     : ${mode}${mode === "PAUTANG" ? " (+₱" + db.markup + "/sk)" : ""}\n`;
+  txt += `----------------------------------------\n`;
+
+  if (!o.lines.length) {
+    txt += `  (Wala pang napiling produkto)\n`;
+  } else {
+    o.lines.forEach((l, i) => {
+      txt += `${i + 1}. ${l.name}\n`;
+      txt += `   ${l.qty} ${l.unit} x ${fmt(l.unitPrice)}`;
+      if (l.disc > 0) txt += ` (Disc -${fmt(l.disc)})`;
+      txt += ` = ${fmt(l.subtotal)}\n`;
+    });
+  }
+
+  txt += `----------------------------------------\n`;
+  if (o.billDiscount > 0) {
+    txt += `Items Subtotal  : ${fmt(o.itemsGross)}\n`;
+    txt += `Bill Discount   : -${fmt(o.billDiscount)}\n`;
+  }
+  txt += `TOTAL BILL      : ${fmt(o.gross)}\n`;
+  txt += `Paunang Bayad   : ${fmt(o.paid)}\n`;
+  txt += `NATITIRANG BAL. : ${fmt(o.balance)}\n`;
+  txt += `========================================`;
+
+  document.getElementById("liveReceipt").textContent = txt;
+}
+
+function copyReceipt() {
+  const txt = document.getElementById("liveReceipt").textContent;
+  copyText(txt, "Na-copy na ang resibo! I-paste na lang sa Messenger.");
+}
+
+function copyText(txt, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+  } else {
+    fallbackCopy(txt, okMsg);
+  }
+}
+
+function fallbackCopy(txt, okMsg) {
+  const ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); showToast(okMsg); }
+  catch (e) { showToast("Hindi ma-auto copy. I-select ang text sa receipt box.", "err"); }
+  ta.remove();
+}
+
+function buildA4(rec) {
+  const rows = (rec.lines || []).map((l, i) => `
+    <tr>
+      <td style="text-align:center;">${i + 1}</td>
+      <td>${esc(l.name)}</td>
+      <td class="num" style="text-align:center;">${l.qty} ${esc(l.unit)}</td>
+      <td class="num" style="text-align:right;">${fmt(l.unitPrice)}</td>
+      <td class="num" style="text-align:right;">${l.disc > 0 ? "-" + fmt(l.disc) : "—"}</td>
+      <td class="num" style="text-align:right; font-weight:bold;">${fmt(l.subtotal)}</td>
+    </tr>
+  `).join("");
+
+  const logoHtml = db.settings.logo ? `<img src="${db.settings.logo}" alt="RCM Logo">` : "RCM";
+  const discRow = rec.billDiscount > 0
+    ? `<tr><td>ITEMS SUBTOTAL:</td><td class="num" style="text-align:right;">${fmt(rec.itemsGross || (rec.gross + rec.billDiscount))}</td></tr>
+       <tr><td>TOTAL BILL DISCOUNT:</td><td class="num" style="text-align:right; color:#b45309;">-${fmt(rec.billDiscount)}</td></tr>`
+    : "";
+
+  return `
+    <div class="a4-top">
+      <div class="a4-logo">${logoHtml}</div>
+      <div class="a4-biz">
+        <h2>RCM MATIBAG FEEDS SUPPLY</h2>
+        <p>
+          ${esc(db.settings.addr)}<br>
+          <strong>Mobile / GCash:</strong> ${esc(db.settings.mobile)} &nbsp;|&nbsp;
+          <strong>Messenger:</strong> ${esc(db.settings.messenger)}
+        </p>
+      </div>
+    </div>
+    <div class="a4-title">OFFICIAL SALES INVOICE / STATEMENT OF ACCOUNT</div>
+    <div class="a4-meta">
+      <div>
+        <strong>Customer:</strong> ${esc(rec.customer)}<br>
+        <strong>Address / Mobile:</strong> ${esc(rec.contact || "N/A")}<br>
+        <strong>Transaction Mode:</strong> ${esc(rec.mode)}
+      </div>
+      <div style="text-align:right;">
+        <strong>Receipt Ref #:</strong> ${esc(rec.refNo)}<br>
+        <strong>Date:</strong> ${esc(rec.date)}<br>
+        <strong>Due Date:</strong> ${rec.mode === "PAUTANG" ? esc(rec.dueDate) : "PAID IN FULL"}
+      </div>
+    </div>
+    <table class="a4-tbl">
+      <thead>
+        <tr>
+          <th style="width:36px; text-align:center;">#</th>
+          <th>Item Description</th>
+          <th style="text-align:center;">Qty</th>
+          <th style="text-align:right;">Unit Price</th>
+          <th style="text-align:right;">Discount</th>
+          <th style="text-align:right;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <table class="a4-tot">
+      ${discRow}
+      <tr><td><strong>TOTAL AMOUNT DUE:</strong></td><td class="num" style="text-align:right;"><strong>${fmt(rec.gross)}</strong></td></tr>
+      <tr><td>AMOUNT PAID:</td><td class="num" style="text-align:right;">${fmt(rec.paid)}</td></tr>
+      <tr style="background:${rec.balance > 0 ? '#fee2e2' : '#d1fae5'};">
+        <td><strong>REMAINING BALANCE:</strong></td>
+        <td class="num" style="text-align:right; color:${rec.balance > 0 ? '#dc2626' : '#065f46'};"><strong>${fmt(rec.balance)}</strong></td>
+      </tr>
+    </table>
+    <div class="a4-note">
+      Maraming salamat po sa inyong pagtangkilik! Para sa GCash payments, ipadala sa <strong>${esc(db.settings.mobile)}</strong> at i-send ang screenshot sa ${esc(db.settings.messenger)}.
+    </div>
+    <div class="a4-sign">
+      <div>Prepared By (RCM Matibag Feeds Supply)</div>
+      <div>Received By / Customer Signature</div>
+    </div>
+  `;
+}
+
+function printA4Current() {
+  const o = computeOrder();
+  if (!o.lines.length) return showToast("Pumili muna ng item bago mag-print.", "err");
+  document.getElementById("a4PrintSheet").innerHTML = buildA4({
+    refNo: getNextRefNo(),
+    date: document.getElementById("txDate").value || today(),
+    dueDate: document.getElementById("txDueDate").value || addDays(today(), 30),
+    customer: document.getElementById("custName").value.trim() || "Walk-in Customer",
+    contact: document.getElementById("custContact").value.trim(),
+    mode,
+    lines: o.lines,
+    itemsGross: o.itemsGross,
+    billDiscount: o.billDiscount,
+    gross: o.gross,
+    paid: o.paid,
+    balance: o.balance
+  });
+  window.print();
+}
+
+function printLedgerA4(id) {
+  const rec = db.ledger.find(x => x.id === id);
+  if (!rec) return;
+  document.getElementById("a4PrintSheet").innerHTML = buildA4(rec);
+  window.print();
+}
+
+function saveTx() {
+  const o = computeOrder();
+  if (!o.lines.length) return showToast("Walang laman ang resibo. Pumili ng feeds o custom item.", "err");
+  const cust = document.getElementById("custName").value.trim();
+  if (mode === "PAUTANG" && !cust) return showToast("Ilagay ang pangalan ng umutang!", "err");
+
+  const refNo = getNextRefNo();
+  const dt = document.getElementById("txDate").value || today();
+  const dueDt = document.getElementById("txDueDate").value || addDays(dt, 30);
+
+  db.ledger.unshift({
+    id: Date.now(),
+    refNo,
+    date: dt,
+    dueDate: dueDt,
+    customer: cust || "Walk-in Cash",
+    contact: document.getElementById("custContact").value.trim(),
+    mode,
+    lines: o.lines,
+    itemsGross: o.itemsGross,
+    billDiscount: o.billDiscount,
+    gross: o.gross,
+    profit: o.profit,
+    paid: o.paid,
+    balance: o.balance,
+    payments: o.paid > 0 ? [{ date: dt, amt: o.paid }] : []
+  });
+  db.nextRefNum = (db.nextRefNum || db.ledger.length) + 1;
+
+  saveDB();
+  renderCustomerDatalist();
+  renderInv();
+  renderLedger();
+  showToast(`Na-save ang ${refNo} at nabawas sa Inventory!`);
+  resetForm();
+}
+
+function resetForm() {
+  cart = {};
+  others = [];
+  dueManuallyEdited = false;
+  document.getElementById("custName").value = "";
+  document.getElementById("custContact").value = "";
+  document.getElementById("partialPay").value = 0;
+  document.getElementById("billDiscount").value = 0;
+  document.getElementById("txDate").value = today();
+  document.getElementById("txDueDate").value = addDays(today(), 30);
+  renderOthers();
+  renderPOSTable();
+  recalcPOS();
+}
+
+function copyLedgerStatement(id) {
+  const r = db.ledger.find(x => x.id === id);
+  if (!r) return;
+  let txt = `RCM MATIBAG FEEDS SUPPLY\n${db.settings.addr}\nCP/GCash: ${db.settings.mobile}\n------------------------\n`;
+  txt += `Ref #: ${r.refNo} (${r.date})\nCustomer: ${r.customer}\nMode: ${r.mode}${r.mode === "PAUTANG" ? " | Due: " + r.dueDate : ""}\n`;
+  txt += `Mga Binili:\n` + r.lines.map(l => `- ${l.qty} ${l.unit} ${l.name} = ${fmt(l.subtotal)}`).join("\n") + `\n`;
+  if (r.billDiscount > 0) txt += `Bill Discount: -${fmt(r.billDiscount)}\n`;
+  txt += `Total Bill: ${fmt(r.gross)}\nNababayaran: ${fmt(r.paid)}\nNATITIRANG BALANSE: ${fmt(r.balance)}`;
+  copyText(txt, `Na-copy ang statement ng ${r.customer}!`);
+}
+
+function renderLedger() {
+  const q = (document.getElementById("ledgerSearch")?.value || "").toLowerCase();
+  const f = document.getElementById("ledgerFilter")?.value || "ALL";
+  const tb = document.getElementById("ledgerBody");
+  tb.innerHTML = "";
+
+  const filtered = db.ledger.filter(r =>
+    (r.customer.toLowerCase().includes(q) || (r.refNo || "").toLowerCase().includes(q)) &&
+    (f === "ALL" || (f === "UNPAID" && r.balance > 0) || (f === "PAID" && r.balance <= 0))
+  );
+
+  if (!filtered.length) {
+    tb.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--muted);">Walang nahanap na transaction record.</td></tr>`;
+    return;
+  }
+
+  filtered.forEach(r => {
+    const itemsHtml = (r.lines || []).map(l =>
+      `${l.qty} ${esc(l.unit)} ${esc(l.name)}${l.disc > 0 ? ` <small style="color:#b45309;">(-${fmt(l.disc)})</small>` : ""}`
+    ).join("<br>") + (r.billDiscount > 0 ? `<br><small style="color:#b45309; font-weight:700;">Bill Disc: -${fmt(r.billDiscount)}</small>` : "");
+
+    const payCtrl = r.balance > 0
+      ? `<div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+          <input type="number" id="pay_${r.id}" placeholder="Hulog" min="1" step="1" style="width:76px; padding:4px 6px;">
+          <button type="button" class="btn btn-green btn-sm" onclick="addPay(${r.id})">Bayad</button>
+        </div>`
+      : `<span class="green-pill">PAID</span>`;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${esc(r.refNo)}</strong><br><small class="num">${esc(r.date)}</small>${r.mode === "PAUTANG" && r.balance > 0 ? `<br><small style="color:var(--red);">Due: ${esc(r.dueDate)}</small>` : ""}</td>
+      <td><strong>${esc(r.customer)}</strong><br><small>${esc(r.mode)}${r.contact ? " • " + esc(r.contact) : ""}</small></td>
+      <td style="font-size:11.5px;">${itemsHtml}</td>
+      <td class="num" style="text-align:right; font-weight:800;">${fmt(r.gross)}</td>
+      <td class="num" style="text-align:right; color:#b45309; font-weight:700;">${fmt(r.profit)}</td>
+      <td class="num" style="text-align:right; color:var(--emerald); font-weight:700;">${fmt(r.paid)}</td>
+      <td class="num" style="text-align:right;"><span class="${r.balance > 0 ? 'red-pill' : 'green-pill'}">${fmt(r.balance)}</span></td>
+      <td>
+        <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+          ${payCtrl}
+          <button type="button" class="btn btn-navy btn-sm" title="Copy Statement" onclick="copyLedgerStatement(${r.id})">📋</button>
+          <button type="button" class="btn btn-blue btn-sm" title="Print A4" onclick="printLedgerA4(${r.id})">🖨️</button>
+          <button type="button" class="btn-del" title="Burahin" onclick="delLedger(${r.id})">✕</button>
+        </div>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function addPay(id) {
+  const r = db.ledger.find(x => x.id === id);
+  const v = Number(document.getElementById("pay_" + id)?.value) || 0;
+  if (!r || v <= 0) return showToast("Ilagay ang halaga ng bayad/hulog.", "err");
+  r.paid = Number(r.paid || 0) + v;
+  r.balance = Math.max(0, Number(r.gross || 0) - r.paid);
+  if (!Array.isArray(r.payments)) r.payments = [];
+  r.payments.push({ date: today(), amt: v });
+  saveDB();
+  renderLedger();
+  showToast(`Naitala ang bayad na ${fmt(v)} para kay ${r.customer}.`);
+}
+
+function delLedger(id) {
+  askConfirm(
+    "Burahin ang Transaction",
+    "Sigurado ka bang buburahin ang transaction record na ito? Babalik ang binawas nitong stock sa inventory.",
+    () => {
+      db.ledger = db.ledger.filter(x => x.id !== id);
+      saveDB();
+      renderLedger();
+      renderInv();
+      renderPOSTable();
+      showToast("Nabura ang transaction at naibalik ang stock.");
+    },
+    "Burahin"
+  );
+}
+
+/* INVENTORY (3 DECIMAL TRACKING + RESTOCK + END-OF-MONTH ROLLOVER) */
+function renderInv() {
+  const q = (document.getElementById("invSearch")?.value || "").toLowerCase();
+  const tb = document.getElementById("invBody");
+  tb.innerHTML = "";
+
+  db.products.filter(p => p.name.toLowerCase().includes(q)).forEach(p => {
+    const used = getUsedSacks(p.id);
+    const rem = Math.max(0, Number(p.sacks || 0) - used);
+    const remKg = rem * Number(p.weight || 1);
+    const isLow = rem <= 3;
+
+    const tr = document.createElement("tr");
+    if (isLow) tr.classList.add("low-row");
+    tr.innerHTML = `
+      <td><strong>${esc(p.name)}</strong> ${isLow ? '<span class="red-pill">LOW STOCK</span>' : ''}</td>
+      <td class="num">${p.weight}kg</td>
+      <td><input type="number" class="num" step="0.001" min="0" value="${Number(p.sacks).toFixed(3).replace(/\.?0+$/, '') || 0}" style="width:82px;" onchange="setOpeningSacks(${p.id}, this.value)"></td>
+      <td class="num" style="text-align:right; color:var(--muted);">-${used.toFixed(3)} sk</td>
+      <td class="num" style="text-align:right; font-weight:900; color:${isLow ? 'var(--red)' : 'var(--text)'};">${rem.toFixed(3)} sk</td>
+      <td class="num" style="text-align:right;">${remKg.toFixed(2)} kg</td>
+      <td class="num" style="text-align:right; font-weight:800; color:var(--purple);">${fmt(rem * Number(p.cost || 0))}</td>
+      <td>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <input type="number" id="restock_${p.id}" placeholder="+Sako" min="0.5" step="1" style="width:66px; padding:4px 6px;">
+          <button type="button" class="btn btn-green btn-sm" onclick="restockProduct(${p.id})">+ Restock</button>
+        </div>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function setOpeningSacks(id, val) {
+  const p = db.products.find(x => x.id === id);
+  if (!p) return;
+  p.sacks = Math.max(0, Number(val) || 0);
+  saveDB();
+  renderInv();
+  renderPOSTable();
+}
+
+function restockProduct(id) {
+  const inp = document.getElementById("restock_" + id);
+  const add = Number(inp?.value);
+  const qty = add > 0 ? add : 1;
+  const p = db.products.find(x => x.id === id);
+  if (!p) return;
+  p.sacks = Number((Number(p.sacks || 0) + qty).toFixed(3));
+  saveDB();
+  renderInv();
+  renderPOSTable();
+  showToast(`Nadagdagan ng +${qty} sack ang ${p.name}.`);
+}
+
+function endOfMonthRollover() {
+  askConfirm(
+    "End-of-Month Stock Rollover",
+    "Ililipat nito ang lahat ng natitirang stock (3 decimals) bilang bagong Opening Stock ng bagong buwan, ia-archive ang gross sales at gastos ngayong buwan, at pananatilihin ang mga natitirang Pautang sa Ledger.\n\nItuloy?",
+    () => {
+      const remMap = {};
+      db.products.forEach(p => {
+        remMap[p.id] = Number(getRemSacks(p.id).toFixed(3));
+      });
+
+      let grossSales = 0, totalGrossProfit = 0;
+      db.ledger.forEach(r => {
+        if (!r.rolledOver) {
+          grossSales += Number(r.gross || 0);
+          totalGrossProfit += Number(r.profit || 0);
+          r.rolledOver = true;
+          (r.lines || []).forEach(l => { l.rolledOver = true; });
+        }
+      });
+      const totalExp = db.expenses.reduce((s, e) => s + Number(e.amt || 0), 0);
+      const netProfit = totalGrossProfit - totalExp;
+
+      db.archives.unshift({
+        id: Date.now(),
+        date: today(),
+        grossSales,
+        totalExp,
+        netProfit
+      });
+
+      db.products.forEach(p => {
+        p.sacks = remMap[p.id] !== undefined ? remMap[p.id] : p.sacks;
+      });
+      db.expenses = [];
+
+      saveDB();
+      renderInv();
+      renderPOSTable();
+      renderExpenses();
+      renderArchives();
+      renderLedger();
+      showToast("Tagumpay ang End-of-Month Rollover!");
+    },
+    "I-Rollover Ngayon"
+  );
+}
+
+/* PRICE UPDATE & TRUCKING FEE ADDER */
+function calcTruckAdder() {
+  const fee = Number(document.getElementById("truckFee").value) || 0;
+  const sacks = Number(document.getElementById("truckSacks").value) || 0;
+  const adder = (fee > 0 && sacks > 0) ? Math.round(fee / sacks) : 0;
+  document.getElementById("truckAdderPreview").textContent = `+${fmt(adder)} / sack`;
+  return { fee, sacks, adder };
+}
+
+function applyTruckingAdder() {
+  const { fee, sacks, adder } = calcTruckAdder();
+  if (fee <= 0 || sacks <= 0) return showToast("Ilagay ang tamang Trucking Fee at Total Sacks.", "err");
+  if (adder <= 0) return showToast("Masyadong maliit ang adder per sack (< ₱1).", "err");
+
+  askConfirm(
+    "I-apply ang Trucking Fee Adder",
+    `Idaragdag ang +${fmt(adder)}/sack sa Retail Price ng lahat ng feeds, ia-update ang Utang Price at Retail/Kg, at ire-record ang ${fmt(fee)} sa Expenses.\n\nItuloy?`,
+    () => {
+      const snapId = Date.now();
+      const prevProducts = db.products.map(p => ({ id: p.id, retail: p.retail, kiloPrice: p.kiloPrice }));
+      db.truckingHistory.push({ id: snapId, date: today(), fee, sacks, adder, prevProducts });
+
+      db.products.forEach(p => {
+        p.retail = Number(p.retail || 0) + adder;
+        delete p.kiloPrice; // auto-recompute Retail/Kg via Math.ceil(Retail/Wt)+1
+      });
+
+      db.expenses.unshift({
+        id: snapId + 1,
+        date: today(),
+        desc: `Trucking Fee (${sacks} sacks @ +₱${adder}/sk)`,
+        amt: fee,
+        truckingId: snapId
+      });
+
+      document.getElementById("truckFee").value = "";
+      document.getElementById("truckSacks").value = "";
+      calcTruckAdder();
+
+      saveDB();
+      renderPrices();
+      renderPOSTable();
+      renderExpenses();
+      recalcPOS();
+      showToast(`Na-apply ang +₱${adder}/sack trucking adder sa lahat ng feeds!`);
+    },
+    "Apply Trucking"
+  );
+}
+
+function undoLastTrucking() {
+  if (!db.truckingHistory.length) return showToast("Walang Trucking Adder na puwedeng i-undo.", "err");
+  const last = db.truckingHistory[db.truckingHistory.length - 1];
+  askConfirm(
+    "Undo Last Trucking Adder",
+    `Ibabalik ang presyo bago ang huling trucking (+₱${last.adder}/sack noong ${last.date}) at tatanggalin ang ${fmt(last.fee)} sa Expenses. Ituloy?`,
+    () => {
+      const snap = db.truckingHistory.pop();
+      snap.prevProducts.forEach(prev => {
+        const p = db.products.find(x => x.id === prev.id);
+        if (p) {
+          p.retail = prev.retail;
+          if (prev.kiloPrice !== undefined) p.kiloPrice = prev.kiloPrice;
+          else delete p.kiloPrice;
+        }
+      });
+      db.expenses = db.expenses.filter(e => e.truckingId !== snap.id);
+      saveDB();
+      renderPrices();
+      renderPOSTable();
+      renderExpenses();
+      recalcPOS();
+      showToast("Na-undo ang huling Trucking Fee Adder.");
+    },
+    "I-Undo"
+  );
+}
+
+function renderPrices() {
+  document.getElementById("truckingCountPill").textContent = `History: ${db.truckingHistory.length} applied`;
+  document.getElementById("btnUndoTruck").disabled = db.truckingHistory.length === 0;
+
+  const tb = document.getElementById("priceBody");
+  tb.innerHTML = "";
+  db.products.forEach((p, i) => {
+    const kilo = getKiloPrice(p);
+    const utang = Number(p.retail || 0) + Number(db.markup || 0);
+    const isCustomKg = p.kiloPrice !== undefined && p.kiloPrice !== null && p.kiloPrice !== "";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="num">${i + 1}</td>
+      <td><strong>${esc(p.name)}</strong></td>
+      <td class="num">${p.weight}kg</td>
+      <td><input type="number" class="num" value="${p.cost}" min="0" style="width:92px;" onchange="updateProdPrice(${p.id}, 'cost', this.value)"></td>
+      <td><input type="number" class="num" value="${p.retail}" min="0" style="width:92px; font-weight:900; color:var(--red);" onchange="updateProdPrice(${p.id}, 'retail', this.value)"></td>
+      <td class="num"><span class="red-pill">${fmt(utang)}</span></td>
+      <td>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <input type="number" class="yellow-kg-in num" value="${kilo}" min="1" step="1" onchange="updateProdPrice(${p.id}, 'kiloPrice', this.value)">
+          ${isCustomKg ? `<button type="button" class="btn btn-out btn-sm" title="Reset to Math.ceil(Retail/Wt)+1" onclick="resetProdKilo(${p.id})">Auto</button>` : `<small style="color:var(--muted);">auto</small>`}
+        </div>
+      </td>
+      <td><button type="button" class="btn-del" onclick="delProduct(${p.id})">✕</button></td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function updateProdPrice(id, field, val) {
+  const p = db.products.find(x => x.id === id);
+  if (!p) return;
+  p[field] = Math.max(0, Number(val) || 0);
+  if (field === "retail") {
+    delete p.kiloPrice; // auto-sync kilo price via Math.ceil(Retail/Wt)+1
+  }
+  saveDB();
+  renderPrices();
+  renderPOSTable();
+  renderInv();
+  recalcPOS();
+}
+
+function resetProdKilo(id) {
+  const p = db.products.find(x => x.id === id);
+  if (!p) return;
+  delete p.kiloPrice;
+  saveDB();
+  renderPrices();
+  renderPOSTable();
+  recalcPOS();
+}
+
+function recalcAllKiloAuto() {
+  db.products.forEach(p => { delete p.kiloPrice; });
+  saveDB();
+  renderPrices();
+  renderPOSTable();
+  recalcPOS();
+  showToast("Na-recalculate ang lahat ng Retail/Kg gamit ang Math.ceil(Retail/Wt)+1.");
+}
+
+function addProduct() {
+  const n = document.getElementById("newName").value.trim();
+  const w = Math.max(1, Number(document.getElementById("newWt").value) || 50);
+  const c = Math.max(0, Number(document.getElementById("newCost").value) || 0);
+  const r = Math.max(0, Number(document.getElementById("newRetail").value) || 0);
+  if (!n || r <= 0) return showToast("Ilagay ang pangalan at retail price.", "err");
+  db.products.push({ id: Date.now(), name: n, weight: w, cost: c, retail: r, sacks: 20 });
+  document.getElementById("newName").value = "";
+  document.getElementById("newCost").value = "";
+  document.getElementById("newRetail").value = "";
+  saveDB();
+  renderPrices();
+  renderPOSTable();
+  renderInv();
+  showToast(`Naidagdag ang ${n} sa Master List.`);
+}
+
+function delProduct(id) {
+  askConfirm("Tanggalin ang Produkto", "Sigurado ka bang tatanggalin ang produktong ito sa Master List?", () => {
+    db.products = db.products.filter(x => x.id !== id);
+    saveDB();
+    renderPrices();
+    renderPOSTable();
+    renderInv();
+    recalcPOS();
+    showToast("Natanggal ang produkto.");
+  }, "Tanggalin");
+}
+
+function resetDefaults() {
+  askConfirm(
+    "Reset 25 Default Feeds",
+    "Ibabalik nito sa original 25 default feeds at prices ang Master List (hindi mabubura ang Ledger at Expenses). Ituloy?",
+    () => {
+      db.products = JSON.parse(JSON.stringify(DEFAULT_FEEDS));
+      db.markup = 100;
+      saveDB();
+      document.getElementById("markupInput").value = 100;
+      document.getElementById("posMarkupInput").value = 100;
+      document.getElementById("lblMarkup").textContent = "100.00";
+      renderPrices();
+      renderPOSTable();
+      renderInv();
+      recalcPOS();
+      showToast("Na-reset na sa 25 default feeds!");
+    },
+    "Reset"
+  );
+}
+
+/* EXPENSES & ARCHIVES */
+function addExpense() {
+  const date = document.getElementById("expDate").value || today();
+  const desc = document.getElementById("expDesc").value.trim();
+  const amt = Number(document.getElementById("expAmt").value) || 0;
+  if (!desc || amt <= 0) return showToast("Ilagay ang deskripsyon at halaga ng gastos.", "err");
+  db.expenses.unshift({ id: Date.now(), date, desc, amt });
+  document.getElementById("expDesc").value = "";
+  document.getElementById("expAmt").value = "";
+  saveDB();
+  renderExpenses();
+  showToast("Naitala ang gastos.");
+}
+
+function delExpense(id) {
+  askConfirm("Burahin ang Gastos", "Sigurado ka bang buburahin ang expense record na ito?", () => {
+    db.expenses = db.expenses.filter(x => x.id !== id);
+    saveDB();
+    renderExpenses();
+    showToast("Nabura ang gastos.");
+  }, "Burahin");
+}
+
+function renderExpenses() {
+  const tb = document.getElementById("expBody");
+  tb.innerHTML = "";
+  if (!db.expenses.length) {
+    tb.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:18px; color:var(--muted);">Wala pang naitatalang gastos ngayong buwan.</td></tr>`;
+    return;
+  }
+  db.expenses.forEach(e => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="num">${esc(e.date)}</td>
+      <td>${esc(e.desc)}</td>
+      <td class="num" style="text-align:right; font-weight:800; color:var(--red);">${fmt(e.amt)}</td>
+      <td><button type="button" class="btn-del" onclick="delExpense(${e.id})">✕</button></td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function renderArchives() {
+  const tb = document.getElementById("archiveBody");
+  tb.innerHTML = "";
+  if (!db.archives.length) {
+    tb.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--muted);">Wala pang End-of-Month Rollover archive.</td></tr>`;
+    return;
+  }
+  db.archives.forEach(a => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="num">${esc(a.date)}</td>
+      <td class="num" style="text-align:right;">${fmt(a.grossSales)}</td>
+      <td class="num" style="text-align:right; color:var(--red);">${fmt(a.totalExp)}</td>
+      <td class="num" style="text-align:right; color:var(--emerald); font-weight:800;">${fmt(a.netProfit)}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+/* EXECUTIVE KPI DASHBOARD */
+function updateDashboard() {
+  let grossSales = 0, totalPautang = 0, pautangProfit = 0, totalGrossProfit = 0;
+
+  db.ledger.forEach(r => {
+    if (r.mode === "PAUTANG") {
+      totalPautang += Number(r.balance || 0);
+    }
+    if (!r.rolledOver) {
+      grossSales += Number(r.gross || 0);
+      totalGrossProfit += Number(r.profit || 0);
+      if (r.mode === "PAUTANG") {
+        pautangProfit += Number(r.profit || 0);
+      }
+    }
+  });
+
+  const totalExp = db.expenses.reduce((s, e) => s + Number(e.amt || 0), 0);
+  const netProfit = totalGrossProfit - totalExp;
+
+  let stockCostVal = 0, stockRetailVal = 0, lowCount = 0;
+  db.products.forEach(p => {
+    const rem = getRemSacks(p.id);
+    if (rem <= 3) lowCount++;
+    stockCostVal += rem * Number(p.cost || 0);
+    stockRetailVal += rem * Number(p.retail || 0);
+  });
+
+  const unpaidCount = db.ledger.filter(r => r.balance > 0).length;
+
+  document.getElementById("dGrossSales").textContent = fmt(grossSales);
+  document.getElementById("dTotalPautang").textContent = fmt(totalPautang);
+  document.getElementById("dPautangProfit").textContent = fmt(pautangProfit);
+  document.getElementById("dTotalExp").textContent = fmt(totalExp);
+  document.getElementById("dNetProfit").textContent = fmt(netProfit);
+  document.getElementById("dStockVal").textContent = fmt(stockCostVal);
+  document.getElementById("dStockRetailSub").textContent = "Retail Val: " + fmt(stockRetailVal);
+
+  const lBadge = document.getElementById("ledgerBadge");
+  lBadge.textContent = unpaidCount;
+  lBadge.classList.toggle("zero", unpaidCount === 0);
+
+  const iBadge = document.getElementById("lowBadge");
+  iBadge.textContent = lowCount;
+  iBadge.classList.toggle("zero", lowCount === 0);
+}
+
+/* BACKUP & GOOGLE APPS SCRIPT CLOUD SYNC */
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `RCM_Matibag_POS_Backup_${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("Na-download ang JSON backup file!");
+}
+
+function importBackup(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed || !Array.isArray(parsed.products)) {
+        return showToast("Invalid backup file format.", "err");
+      }
+      db = Object.assign({}, db, parsed);
+      db.settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {});
+      saveDB(false);
+      init();
+      showToast("Tagumpay na na-restore ang backup!");
+    } catch (err) {
+      showToast("Hindi mabasa ang JSON backup file.", "err");
+    }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+}
+
+async function pushCloudSync(silent = false) {
+  const url = (db.settings.syncUrl || "").trim();
+  if (!url) { if (!silent) showToast("Ilagay muna ang Google Apps Script Web App URL.", "err"); return; }
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    db.settings.lastSync = new Date().toLocaleString("en-PH");
+    localStorage.setItem(KEY, JSON.stringify(db));
+    renderSyncMeta();
+    if (!silent) showToast("Na-push na sa Cloud (PH → Perth Sync)!");
+  } catch (e) {
+    if (!silent) showToast("Sync error: Siguraduhing deployed as 'Anyone' ang Web App URL.", "err");
+  }
+}
+
+async function pullCloudSync() {
+  const url = (db.settings.syncUrl || "").trim();
+  if (!url) return showToast("Ilagay muna ang Google Apps Script Web App URL.", "err");
+  try {
+    const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now());
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.products)) {
+      return showToast("Walang valid POS backup sa Cloud URL.", "err");
+    }
+    askConfirm(
+      "Pull Cloud Data (Perth Monitor)",
+      "I-o-overwrite nito ang lokal na data ng latest Cloud snapshot. Ituloy?",
+      () => {
+        const keepUrl = db.settings.syncUrl;
+        db = Object.assign({}, db, data);
+        db.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {});
+        if (!db.settings.syncUrl) db.settings.syncUrl = keepUrl;
+        db.settings.lastSync = new Date().toLocaleString("en-PH");
+        saveDB(false);
+        init();
+        showToast("Na-pull na ang pinakabagong records mula sa Cloud!");
+      },
+      "I-load ang Cloud Data"
+    );
+  } catch (e) {
+    showToast("Hindi ma-pull ang Cloud data. Suriin ang URL o internet.", "err");
+  }
+}
+
+init();
+</script>
+</body>
+</html>
